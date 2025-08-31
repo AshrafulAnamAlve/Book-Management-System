@@ -1,0 +1,132 @@
+﻿@model MyProject.Models.Fruits
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-warning text-white text-center">
+                    <h3 class="mb-0">Edit Book</h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Name" class="form-label"></label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">Upload Image</label><br />
+                            <img src="/@Model.ImagePath" class="img-thumbnail mb-2" width="200" height="200" />
+                            <input asp-for="Image" class="form-control" type="file" />
+                            <span asp-validation-for="Image" class="text-danger"></span>
+                        </div>
+
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Price" class="form-label"></label>
+                            <input asp-for="Price" class="form-control" />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" asp-for="IsAvailable" />
+                            <label class="form-check-label" asp-for="IsAvailable"></label>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="BuyDate" class="form-label"></label>
+                            <input id="BuyDate" name="BuyDate" type="date" value="@Model.BuyDate.ToString("yyyy-MM-dd")" class="form-control" />
+                            <span asp-validation-for="BuyDate" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <button class="add_fruitsales btn btn-outline-primary">Add Sales</button>
+                        </div>
+
+                        <div id="addzonefruitsalese" class="mb-3">
+                            @foreach (var fruitSale in Model.FruitsSales)
+                            {
+                                <div class="row mb-2">
+                                    <div class="col-md-6">
+                                        <input type="hidden" name="FruitsSales[@Model.FruitsSales.IndexOf(fruitSale)].Id" value="@fruitSale.Id" />
+
+                                        <div class="form-group mb-2">
+                                            <label asp-for="@fruitSale.SalesAmount" class="form-label"></label>
+                                            <input name="FruitsSales[@Model.FruitsSales.IndexOf(fruitSale)].SalesAmount" asp-for="@fruitSale.SalesAmount" class="form-control" />
+                                            <span asp-validation-for="@fruitSale.SalesAmount" class="text-danger"></span>
+                                        </div>
+
+                                        <div class="form-group mb-2">
+                                            <label asp-for="@fruitSale.UOM" class="form-label"></label>
+                                            <input name="FruitsSales[@Model.FruitsSales.IndexOf(fruitSale)].UOM" asp-for="@fruitSale.UOM" class="form-control" />
+                                            <span asp-validation-for="@fruitSale.UOM" class="text-danger"></span>
+                                        </div>
+
+                                        <button class="delete_create btn btn-danger mb-2">Delete</button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="form-group text-center">
+                            <input type="submit" id="mysubmit" value="Save" class="btn btn-success px-5" />
+                        </div>
+                    </form>
+
+                    <div class="mt-3 text-center">
+                        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+<script>
+    $(document).ready(function () {
+        $("body").on("click", ".add_fruitsales", function (e) {
+            e.preventDefault();
+            $.ajax('/Fruits/Add_fruitSale', {
+                type: 'GET',
+                success: function (data) {
+                    $('#addzonefruitsalese').append(data);
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error fetching add_fruitSale:', error);
+                }
+            });
+        });
+
+        $("body").on("click", ".delete_create", function (e) {
+            e.preventDefault();
+            $(this).closest('.row').remove();
+        });
+
+        $("body").on("mouseover", "#mysubmit", function (e) {
+            $('#addzonefruitsalese').children().each(function (index, element) {
+                var e1 = $(element).find('input[name$="SalesAmount"]');
+                $(e1).attr("name", "FruitsSales[" + index + "].SalesAmount");
+
+                var e2 = $(element).find('input[name$="UOM"]');
+                $(e2).attr("name", "FruitsSales[" + index + "].UOM");
+
+                var e3 = $(element).find('input[name$="Id"]');
+                $(e3).attr("name", "FruitsSales[" + index + "].Id");
+            });
+        });
+    });
+</script>
